@@ -29,12 +29,7 @@
   function track(event, properties) {
     try {
       var props = Object.assign({}, properties || {}, { path: location.pathname });
-      fetch("/api/events", {
-        method: "POST",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId(), event_name: event, properties: props }),
-      }).catch(function () {});
+      OL.event(sessionId(), event, props);
     } catch (e) {
       /* ignorar */
     }
@@ -175,23 +170,39 @@
       submit.disabled = true;
       submit.textContent = "Enviando…";
       try {
-        var res = await fetch("/api/suscripciones", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(j.error || "db"); }
+        await OL.suscripcion(payload);
       } catch (err) {
         submit.disabled = false;
         submit.textContent = "Suscribirme";
-        showError(err.message && err.message !== "db" ? err.message : "No pudimos registrarle. Intente de nuevo.");
+        showError(err.message || "No pudimos registrarle. Intente de nuevo.");
         track("subscription_error", { reason: "server" });
         return;
       }
       track("subscription_submit", { plan: plan, objetivos: objetivos.length });
       var done = document.createElement("div");
-      done.className = "rounded-3xl bg-cream p-8 text-center ring-1 ring-black/5";
-      var h3 = document.createElement("h3"); h3.className = "font-display text-2xl font-medium text-ink"; h3.textContent = "¡Bienvenido a Vida Buena, " + payload.nombre.split(" ")[0] + "!";
-      var p1 = document.createElement("p"); p1.className = "mt-2 text-sm text-ink/70"; p1.textContent = PLAN_INFO[plan].ok;
+      done.className = "ol-done rounded-3xl bg-cream p-8 text-center ring-1 ring-black/5";
+      done.setAttribute("role", "status");
+      var badge = document.createElement("div");
+      badge.className = "ol-badge mx-auto flex size-20 items-center justify-center rounded-full bg-brand text-primary-foreground";
+      badge.innerHTML = '<svg viewBox="0 0 24 24" class="size-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ol-check" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      done.appendChild(badge);
+      var colors = ["#2f6f58", "#d98a3d", "#6b4a9b", "#9a5510", "#8bbf9f"];
+      for (var i = 0; i < 26; i++) {
+        var bit = document.createElement("span");
+        bit.className = "ol-bit";
+        bit.style.background = colors[i % colors.length];
+        bit.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 420) + "px");
+        bit.style.setProperty("--dy", Math.round(60 + Math.random() * 260) + "px");
+        bit.style.setProperty("--rot", Math.round(Math.random() * 720 - 360) + "deg");
+        bit.style.animationDelay = Math.round(Math.random() * 250) + "ms";
+        done.appendChild(bit);
+      }
+      var h3 = document.createElement("h3"); h3.className = "ol-rise mt-5 font-display text-2xl font-medium text-ink"; h3.style.animationDelay = ".5s"; h3.textContent = "¡Bienvenido a Vida Buena, " + payload.nombre.split(" ")[0] + "!";
+      var p1 = document.createElement("p"); p1.className = "ol-rise mt-2 text-sm text-ink/70"; p1.style.animationDelay = ".65s"; p1.textContent = PLAN_INFO[plan].ok;
       done.appendChild(h3); done.appendChild(p1);
-      if (objetivos.length) { var p2 = document.createElement("p"); p2.className = "mt-2 text-sm text-ink/70"; p2.textContent = "Guardamos sus objetivos: " + objetivos.join(", ") + "."; done.appendChild(p2); }
+      if (objetivos.length) { var p2 = document.createElement("p"); p2.className = "ol-rise mt-2 text-sm text-ink/70"; p2.style.animationDelay = ".8s"; p2.textContent = "Guardamos sus objetivos: " + objetivos.join(", ") + "."; done.appendChild(p2); }
       form.replaceWith(done);
+      done.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
 

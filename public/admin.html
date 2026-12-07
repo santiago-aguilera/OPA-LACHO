@@ -24,8 +24,9 @@
 <section id="login" class="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6">
   <img src="/img/logo.png" alt="Opa Lacho" width="288" height="291" class="mx-auto h-24 w-auto" />
   <h1 class="mt-6 text-center font-display text-3xl font-medium">Panel de registros</h1>
-  <p class="mt-2 text-center font-sans text-sm text-ink/70">Ingrese la clave de administración.</p>
+  <p id="login-help" class="mt-2 text-center font-sans text-sm text-ink/70">Ingrese la clave de administración.</p>
   <form id="login-form" class="mt-6 space-y-3">
+    <input id="email-input" type="email" hidden autocomplete="username" placeholder="Correo" aria-label="Correo" class="w-full rounded-xl bg-sand/60 px-4 py-3 text-base ring-1 ring-ink/15 outline-none focus:ring-2 focus:ring-brand" />
     <input id="key-input" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave de administración" class="w-full rounded-xl bg-sand/60 px-4 py-3 text-base ring-1 ring-ink/15 outline-none focus:ring-2 focus:ring-brand" />
     <p id="login-error" role="alert" hidden class="text-sm text-destructive"></p>
     <button class="w-full rounded-full bg-brand px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-brand-deep">Entrar</button>
@@ -107,6 +108,8 @@
   </main>
 </div>
 
+<script src="/config.js"></script>
+<script src="/js/backend.js"></script>
 <script src="/js/vendor/qrcode.js"></script>
 <script src="/js/admin.js" defer></script>
 </body>

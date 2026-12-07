@@ -26,25 +26,42 @@
   function getKey() { try { return sessionStorage.getItem(KEY_STORE) || ""; } catch (e) { return ""; } }
   function setKey(k) { try { if (k) sessionStorage.setItem(KEY_STORE, k); else sessionStorage.removeItem(KEY_STORE); } catch (e) { /* ignorar */ } }
 
+  var SB = !!(window.OL && OL.supabase);
+  function authError() { var e = new Error("auth"); e.auth = true; return e; }
   async function api(path, body) {
     var opt = { headers: { "X-Admin-Key": key } };
     if (body) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
     var r = await fetch(path, opt);
-    if (r.status === 401) { var e = new Error("auth"); e.auth = true; throw e; }
+    if (r.status === 401) throw authError();
     return r;
   }
+  async function adminList() {
+    if (SB) return OL.admin.list();
+    return (await api("/api/admin/leads")).json();
+  }
+  function adminUpdate(id, fields) {
+    if (SB) return OL.admin.update(id, fields);
+    return api("/api/admin/leads/update", Object.assign({ id: id }, fields));
+  }
+  function loggedOut() { setKey(""); key = ""; if (SB) OL.admin.logout(); show(false); }
 
   async function load() {
     try {
-      var r = await api("/api/admin/leads");
-      var data = await r.json();
+      var data = await adminList();
       leads = data.leads || [];
       if (data.estados) ESTADOS = data.estados;
       show(true);
       render();
     } catch (e) {
-      if (e.auth) { setKey(""); key = ""; show(false); }
+      if (e.auth) loggedOut();
     }
+  }
+
+  if (SB) {
+    $("#email-input").hidden = false;
+    $("#key-input").placeholder = "Contraseña";
+    $("#key-input").setAttribute("aria-label", "Contraseña");
+    $("#login-help").textContent = "Ingrese con el correo y la contraseña del usuario administrador creado en Supabase.";
   }
 
   $("#login-form").addEventListener("submit", async function (ev) {
@@ -52,18 +69,19 @@
     key = $("#key-input").value.trim();
     var err = $("#login-error");
     try {
-      var r = await api("/api/admin/leads");
-      var data = await r.json();
-      setKey(key);
+      if (SB) await OL.admin.login($("#email-input").value.trim(), key);
+      var data = await adminList();
+      if (!SB) setKey(key);
       leads = data.leads || [];
+      if (data.estados) ESTADOS = data.estados;
       err.hidden = true;
       show(true); render(); startTimer();
     } catch (e) {
-      err.textContent = "Clave incorrecta";
+      err.textContent = SB ? "Correo o contraseña incorrectos" : "Clave incorrecta";
       err.hidden = false;
     }
   });
-  $("#logout").addEventListener("click", function () { setKey(""); key = ""; clearInterval(timer); show(false); $("#key-input").value = ""; });
+  $("#logout").addEventListener("click", function () { loggedOut(); clearInterval(timer); $("#key-input").value = ""; });
 
   function startTimer() {
     clearInterval(timer);
@@ -182,7 +200,7 @@
       sel.value = l.estado;
       sel.addEventListener("change", function () {
         l.estado = sel.value;
-        api("/api/admin/leads/update", { id: l.id, estado: sel.value }).then(renderStats).catch(function () { load(); });
+        adminUpdate(l.id, { estado: sel.value }).then(renderStats).catch(function () { load(); });
       });
       st.appendChild(sel); tr.appendChild(st);
 
@@ -190,7 +208,7 @@
       var inp = el("input", "w-44 rounded-lg bg-cream px-2 py-1.5 text-sm ring-1 ring-ink/15");
       inp.value = l.notas || ""; inp.maxLength = 1000; inp.placeholder = "Nota…";
       inp.setAttribute("aria-label", "Notas de " + l.nombre);
-      inp.addEventListener("change", function () { l.notas = inp.value; api("/api/admin/leads/update", { id: l.id, notas: inp.value }).catch(function () { load(); }); });
+      inp.addEventListener("change", function () { l.notas = inp.value; adminUpdate(l.id, { notas: inp.value }).catch(function () { load(); }); });
       n.appendChild(inp); tr.appendChild(n);
 
       var a = el("td", "px-4 py-3");
@@ -199,7 +217,7 @@
         var wa = el("a", "inline-flex rounded-full bg-brand px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-brand-deep", "WhatsApp");
         wa.href = link; wa.target = "_blank"; wa.rel = "noopener noreferrer";
         wa.addEventListener("click", function () {
-          if (l.estado === "nuevo") { l.estado = "contactado"; sel.value = "contactado"; api("/api/admin/leads/update", { id: l.id, estado: "contactado" }).then(renderStats); }
+          if (l.estado === "nuevo") { l.estado = "contactado"; sel.value = "contactado"; adminUpdate(l.id, { estado: "contactado" }).then(renderStats); }
         });
         a.appendChild(wa);
       }
@@ -290,5 +308,5 @@
   /* ---------------- inicio ---------------- */
   selectTab("reg");
   key = getKey();
-  if (key) { load().then(startTimer); } else show(false);
+  if (key || (SB && OL.admin.hasSession())) { load().then(startTimer); } else show(false);
 })();

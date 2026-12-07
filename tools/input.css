@@ -118,3 +118,15 @@ section[id] { scroll-margin-top: 5.5rem; }
 .stand .campo { padding: 1.15rem 1.1rem; font-size: 1.2rem; }
 .stand #lead-submit { padding: 1.2rem; font-size: 1.2rem; }
 .stand .oferta { padding: 1.25rem; }
+
+/* Animación de bienvenida al suscribirse */
+@keyframes ol-pop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes ol-draw { to { stroke-dashoffset: 0 } }
+@keyframes ol-rise { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes ol-fall { 0% { transform: translate(0,0) rotate(0); opacity: 1 } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0 } }
+.ol-done { position: relative; overflow: hidden; }
+.ol-badge { animation: ol-pop .6s cubic-bezier(.2,.9,.3,1.2) both; }
+.ol-check { stroke-dasharray: 30; stroke-dashoffset: 30; animation: ol-draw .5s .45s ease-out forwards; }
+.ol-rise { animation: ol-rise .6s ease-out both; }
+.ol-bit { position: absolute; left: 50%; top: 4.5rem; width: 9px; height: 14px; border-radius: 2px; animation: ol-fall 1.6s ease-out forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ol-badge, .ol-check, .ol-rise, .ol-bit { animation: none !important; stroke-dashoffset: 0; } .ol-bit { display: none } }

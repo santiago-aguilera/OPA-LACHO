@@ -113,3 +113,7 @@ Abra `datos/opalacho.db` con [DB Browser for SQLite](https://sqlitebrowser.org/)
 
 - Las tipografías (Fraunces e Instrument Sans) se cargan desde Google Fonts, como en la original; sin internet se verán con una letra de reemplazo.
 - Si cambia clases de diseño en `index.html`, recompile los estilos con `tools/compilar-css.sh` (requiere Node). Cambiar textos o imágenes no lo necesita.
+
+
+## Publicar en Netlify con Supabase
+Vea **GUIA-SUPABASE-NETLIFY.md**. Mientras `public/config.js` esté vacío, la página usa el servidor local de Python.

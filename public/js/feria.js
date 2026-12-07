@@ -29,8 +29,7 @@
   })();
   function track(name, props) {
     try {
-      fetch("/api/events", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sid, event_name: name, properties: Object.assign({ feria: feria || "web", modo: stand ? "stand" : "movil" }, props || {}) }) }).catch(function () {});
+      OL.event(sid, name, Object.assign({ feria: feria || "web", modo: stand ? "stand" : "movil" }, props || {}));
     } catch (e) { /* ignorar */ }
   }
 
@@ -177,8 +176,7 @@
     showError("");
     btn.disabled = true; btn.textContent = "Enviando…";
     try {
-      var res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (!res.ok) { var j = await res.json().catch(function () { return {}; }); throw new Error(j.error || "No pudimos registrarte. Intenta de nuevo."); }
+      await OL.lead(payload);
     } catch (ex) {
       btn.disabled = false; btn.textContent = "Quiero mi cosecha";
       showError(ex.message || "No pudimos registrarte. Intenta de nuevo.");
